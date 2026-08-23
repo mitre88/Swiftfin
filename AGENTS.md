@@ -16,4 +16,17 @@ The dynamic Linux `swiftlint` binary needs `libsourcekitdInProc.so` and crashes 
 
 There is no in-repo XCTest or Swift Testing target. `bundle exec fastlane buildLane` / `testFlightLane` exist but need Xcode. `Gemfile.lock` is gitignored; if Bundler cannot write system gems, use `BUNDLE_PATH=$HOME/.bundle`. Do not start the iOS/tvOS app, Carthage, or Fastlane builds from install.
 
-A Jellyfin server is an external dependency for connect, sign-in, browse, and playback. The public demo at `https://demo.jellyfin.org/stable` (username `demo`, empty password) is useful for API checks but resets hourly. A local `jellyfin/jellyfin` container on port 8096 is more stable when you need playback or library mutations. `XcodeConfig/DevelopmentTeam.xcconfig` is gitignored and only needed for device signing on a Mac.
+A Jellyfin server is required for connect, sign-in, browse, and playback. The public demo at `https://demo.jellyfin.org/stable` (username `demo`, empty password) is useful for API checks but resets hourly.
+
+If Docker is available, a local server is more stable for playback or library mutations:
+
+```bash
+mkdir -p "$HOME/jellyfin/config" "$HOME/jellyfin/cache" "$HOME/jellyfin/media/movies"
+docker run -d --name jellyfin-dev -p 8096:8096 \
+  -v "$HOME/jellyfin/config:/config" \
+  -v "$HOME/jellyfin/cache:/cache" \
+  -v "$HOME/jellyfin/media:/media" \
+  jellyfin/jellyfin:latest
+```
+
+Then complete the startup wizard and exercise the same APIs Swiftfin uses: `GET /System/Info/Public`, `POST /Users/AuthenticateByName`, `GET /Items` with `Fields=ParentId` (listing `MinimumFields` omit `mediaSources`), and `POST /Items/{id}/PlaybackInfo` for play. `XcodeConfig/DevelopmentTeam.xcconfig` is gitignored and only needed for device signing on a Mac.
