@@ -1,0 +1,9 @@
+{
+  "name": "Swiftfin",
+  "build": {
+    "dockerfile": "Dockerfile",
+    "context": "."
+  },
+  "user": "ubuntu",
+  "install": "if command -v bundle >/dev/null 2>&1\nthen\nbundle config set --global path \"$HOME/.bundle\"\nbundle install\nfi"
+}
